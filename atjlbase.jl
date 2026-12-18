@@ -1,4 +1,4 @@
-# Made by Claude Haiku 5.5
+# Made by Claude Haiku 5.5&Sonnet 5.5
 # https://github.com/inu-zip/atcoder-julia-lib/blob/main/atjlbase.jl
 const INPUT = split(read(stdin, String))
 const POS = Ref(1)
@@ -20,6 +20,7 @@ AtCoder向けのJuliaベースコードです。入力読み取り、高速出�
 
 ## 出力関数
 - output(x...)       : 内部バッファに溜める(引数は空白区切り、末尾に改行)
+                       例: output(1, 2) → "1 2" + 改行
   solve() の後で write(stdout, take!(OUT)) と flush(stdout) により一括出力する。
 
 ## 1次元DP補助
@@ -71,9 +72,9 @@ function readintgrid(h::Integer, w::Integer)::Matrix{Int}
     return g
 end
 
-# 高速出力: 内部のバッファに溜めて、最後にまとめて書き出す
+# 高速出力: 内部のバッファに溜めて、最後にまとめて書き出す(引数は空白区切り)
 function output(x...)
-    println(OUT, x...)
+    println(OUT, join(x, ' '))
 end
 
 # DP補助

@@ -12,52 +12,41 @@ const OUT = IOBuffer()
 AtCoder向けのJuliaベースコードです。入力読み取り、高速出力、1次元DPの補助関数を含みます。
 
 ## 入力関数
-| 関数 | 役割 |
-|---|---|
-| `readstr()` | 次のトークンを文字列で返す |
-| `readint()` | 次のトークンを`Int`で返す |
-| `readvec(n)` | `n`個の整数をベクトルで返す |
-| `readgrid(h)` | `h`行の文字列を配列で返す |
-| `readintgrid(h, w)` | `h`×`w`の整数行列を返す |
+- readstr()          : 次のトークンを String で返す
+- readint()          : 次のトークンを Int で返す
+- readvec(n)         : n個の整数を Vector{Int} で返す(1始まり)
+- readgrid(h)        : h行の文字列を Vector{String} で返す
+- readintgrid(h, w)  : h x w の整数行列を返す
 
 ## 出力関数
-| 関数 | 役割 |
-|---|---|
-| `output(x...)` | 内部バッファに溜める。引数は空白区切りで出力される |
-
-最後に`write(stdout, take!(OUT))`と`flush(stdout)`で一括出力します。
+- output(x...)       : 内部バッファに溜める(引数は空白区切り、末尾に改行)
+  solve() の後で write(stdout, take!(OUT)) と flush(stdout) により一括出力する。
 
 ## 1次元DP補助
-### `const INF = typemax(Int) ÷ 2`
-遷移で`INF + 重み`のような加算をしてもオーバーフローしない無限大です。
+- INF            : typemax(Int) ÷ 2。INF + 重み の加算でもオーバーフローしない。
+- makedp1(v, n)  : 長さ n の配列を値 v で初期化する。
+                   添字は 0 始まり(0..n-1)。内部で 1 だけずらしているので、
+                   dp[0] が先頭要素になる。
+                   例: dp = makedp1(INF, n + 1) → dp[0]..dp[n] が使える。
+- chmin!(a, i, v): a[i] を min(a[i], v) に更新。更新したら true を返す。
+- chmax!(a, i, v): a[i] を max(a[i], v) に更新。更新したら true を返す。
 
-### `makedp1(v, n)`
-長さ`n`の配列を値`v`で初期化します。インデックスは呼び出し側で統一してください。
-例: `dp = makedp1(INF, n + 1)`（0始まりの`dp[0]`から使う場合）
-
-### `chmin!(a, i, v)`
-`a[i]`を`min(a[i], v)`に更新します。更新されたら`true`を返します。
-
-### `chmax!(a, i, v)`
-`a[i]`を`max(a[i], v)`に更新します。更新されたら`true`を返します。
-
-## 使用例
-```julia
-dp = makedp1(INF, n + 1)
-dp[0] = 0
-for i in 0:n-1
-    chmin!(dp, i + 1, dp[i] + cost[i])
-end
-output(dp[n])
-```
+## 使用例(cost は readvec で読んだ 1 始まりの配列)
+    dp = makedp1(INF, n + 1)
+    dp[0] = 0
+    for i in 0:n-1
+        chmin!(dp, i + 1, dp[i] + cost[i + 1])
+    end
+    output(dp[n])
 
 ## 注意
-- `INF`を持つ値に対して、さらに加算する場合は`INF`との比較で到達不能を判定してください。
-- 経路復元が必要な場合は、更新時に遷移元を別配列へ記録するよう拡張してください。
+- makedp1 の配列だけが 0 始まりで、readvec などが返す配列は通常の 1 始まり。
+- INF に加算した値は INF 以上になりうるので、到達不能の判定は dp[i] >= INF で行う。
+- 経路復元が必要な場合は、更新時(chmin! が true のとき)に遷移元を別配列へ記録する。
 =#
 
 function readstr()::String
-    s = INPUT[POS[]]
+    s = String(INPUT[POS[]])
     POS[] += 1
     return s
 end
@@ -90,9 +79,19 @@ end
 # DP補助
 const INF = typemax(Int) ÷ 2
 
-# 長さnの1次元配列を値vで初期化する
-function makedp1(v, n::Integer)
-    return fill(v, n)
+# 0始まりの1次元配列(外部パッケージ不要)
+struct Dp0{T} <: AbstractVector{T}
+    data::Vector{T}
+end
+
+Base.size(a::Dp0) = size(a.data)
+Base.axes(a::Dp0) = (Base.IdentityUnitRange(0:length(a.data)-1),)
+Base.@propagate_inbounds Base.getindex(a::Dp0, i::Int) = a.data[i + 1]
+Base.@propagate_inbounds Base.setindex!(a::Dp0, v, i::Int) = (a.data[i + 1] = v)
+
+# 長さnの0始まり配列(添字 0..n-1)を値vで初期化する
+function makedp1(v::T, n::Integer) where {T}
+    return Dp0{T}(fill(v, n))
 end
 
 # a[i] を min(a[i], v) に更新する。更新されたら true

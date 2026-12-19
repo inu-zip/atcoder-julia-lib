@@ -5,7 +5,7 @@ const POS = Ref(1)
 
 const OUT = IOBuffer()
 # 競技プログラミング,虚偽プログラミング,興味プログラミング。
-# irt7_irt6_irt5_irt4_irt3_irt2_irt1_irt0
+# irt7_irt6_irt5_irt4_irt3_irt2
 # このプログラムちょうど128行だって！しかも4KB
 
 #=

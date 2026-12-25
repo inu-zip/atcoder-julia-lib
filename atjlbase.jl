@@ -1,18 +1,13 @@
-# abcdef Ghijk 5.5&lmnopq 5.5
-# https://github.com/inu-zip/atcoder-julia-lib/blob/main/atjlbase.jl
 const INPUT = split(read(stdin, String))
 const POS = Ref(1)
 
 const OUT = IOBuffer()
-# 競技プログラミング,虚偽プログラミング,興味プログラミング。
-# irt7_irt6_irt5_irt4_irt3_irt2
-# このプログラムちょうど128行だって！しかも4KB
 
 #=
 # 競技プログラミング補助ライブラリ 説明書
 
 ## 概要
-AtCoder向けのJuliaベースコードです。入力読み取り、高速出力、1次元DPの補助関数を含みます。
+AtCoder向けのJuliaテンプレートです。入力読み取り、高速出力、1次元DPの補助関数を含みます。
 
 ## 入力関数
 - readstr()          : 次のトークンを String で返す
@@ -20,6 +15,7 @@ AtCoder向けのJuliaベースコードです。入力読み取り、高速出�
 - readvec(n)         : n個の整数を Vector{Int} で返す(1始まり)
 - readgrid(h)        : h行の文字列を Vector{String} で返す
 - readintgrid(h, w)  : h x w の整数行列を返す
+- readvecs(h, w)     : h行w列を読み、列ごとの Vector{Int} を w 本返す(A, B = readvecs(h, 2))
 
 ## 出力関数
 - output(x...)       : 内部バッファに溜める(引数は空白区切り、末尾に改行)
@@ -75,6 +71,15 @@ function readintgrid(h::Integer, w::Integer)::Matrix{Int}
     return g
 end
 
+# h行w列を読み、列ごとの配列(w本、各長さh)を返す
+function readvecs(h::Integer, w::Integer)::Vector{Vector{Int}}
+    cols = [Vector{Int}(undef, h) for _ in 1:w]
+    for i in 1:h, j in 1:w
+        cols[j][i] = readint()
+    end
+    return cols
+end
+
 # 高速出力: 内部のバッファに溜めて、最後にまとめて書き出す(引数は空白区切り)
 function output(x...)
     println(OUT, join(x, ' '))
@@ -125,4 +130,4 @@ end
 solve()
 write(stdout, take!(OUT))
 flush(stdout)
-# end loop これまでのコメント何事？
+# end loop

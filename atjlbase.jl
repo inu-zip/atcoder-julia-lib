@@ -1,3 +1,4 @@
+# https://github.com/inu-zip/atcoder-julia-lib/blob/main/atjlbase.jl
 const INPUT = split(read(stdin, String))
 const POS = Ref(1)
 
